@@ -340,6 +340,14 @@ fn resample(x: &[f32], from: u32, to: u32) -> Vec<f32> {
         .collect()
 }
 
+/// Machine-readable lines for a front end (the Windows GUI) to follow: `--status` makes talk
+/// mode print `#ready`, `#state listening|thinking|idle`, `#partial <text>` and `#text <final>`.
+fn emit(status: bool, line: &str) {
+    if status {
+        println!("{line}");
+    }
+}
+
 /// Push-to-talk: hold a key, speak, release, and the recognised text is put where the
 /// user works (typed, pasted, or on the clipboard). Windows only for now: the injection
 /// side is Win32 SendInput.
@@ -364,6 +372,7 @@ fn talk_mode(models: &Models, a: &Args, hot: &[String], score: f32, quiet: bool)
     let paste = a.has("paste");
     let clip = a.has("clip");
     let cue = a.has("beep");
+    let status = a.has("status");
     let dry = a.has("dry");
     let delay = a.num("delay", 200u64);
     let tail = a.num("tail", 400u64);
@@ -372,6 +381,7 @@ fn talk_mode(models: &Models, a: &Args, hot: &[String], score: f32, quiet: bool)
     let lang = a.get("lang", "en");
     let (tx, rx) = mpsc::sync_channel::<Vec<f32>>(120);
     let _stream = mic::open(tx).map_err(|e| format!("microphone: {e}"))?;
+    emit(status, "#ready");
     eprintln!(
         "hold {keyname}, speak, release -> {} - Ctrl+C quits",
         if dry {
@@ -388,6 +398,7 @@ fn talk_mode(models: &Models, a: &Args, hot: &[String], score: f32, quiet: bool)
         while !inject::held(vk) {
             std::thread::sleep(Duration::from_millis(15));
         }
+        emit(status, "#state listening");
         let caps_before = inject::caps_on();
         let t_press = Instant::now();
         if cue {
@@ -419,9 +430,13 @@ fn talk_mode(models: &Models, a: &Args, hot: &[String], score: f32, quiet: bool)
                         Event::Partial { open, tail: pt } => {
                             let t = format!("{} {}", join(&open), join(&pt));
                             let t = t.trim().to_string();
-                            if t.len() > shown {
+                            if status {
+                                emit(true, &format!("#partial {}", t.replace('\n', " ")));
+                            } else if t.len() > shown {
                                 print!("\r{t}");
                                 let _ = std::io::Write::flush(&mut std::io::stdout());
+                            }
+                            if t.len() > shown {
                                 shown = t.len();
                             }
                         }
@@ -437,6 +452,7 @@ fn talk_mode(models: &Models, a: &Args, hot: &[String], score: f32, quiet: bool)
                 break;
             }
         }
+        emit(status, "#state thinking");
         for e in s.finish() {
             if let Event::Commit(w) | Event::Replace(w) = e {
                 parts.push(join(&w));
@@ -444,6 +460,7 @@ fn talk_mode(models: &Models, a: &Args, hot: &[String], score: f32, quiet: bool)
         }
         let hold = t_press.elapsed().as_millis() as u64;
         if hold < min_hold {
+            emit(status, "#state idle");
             continue; // a tap of the hotkey, not a dictation
         }
         if caps_before != inject::caps_on() {
@@ -461,13 +478,16 @@ fn talk_mode(models: &Models, a: &Args, hot: &[String], score: f32, quiet: bool)
             text.push_str(p);
         }
         if text.is_empty() {
+            emit(status, "#state idle");
             continue;
         }
+        emit(status, &format!("#text {}", text.replace('\n', " ")));
         if !quiet {
             eprintln!("\n{:.2}s held: {text}", hold as f64 / 1000.0);
         }
         if dry {
             println!("{text}");
+            emit(status, "#state idle");
             continue;
         }
         if clip {
@@ -478,6 +498,7 @@ fn talk_mode(models: &Models, a: &Args, hot: &[String], score: f32, quiet: bool)
             if cue {
                 inject::beep_done();
             }
+            emit(status, "#state idle");
             continue;
         }
         std::thread::sleep(Duration::from_millis(delay));
@@ -499,6 +520,7 @@ fn talk_mode(models: &Models, a: &Args, hot: &[String], score: f32, quiet: bool)
         if cue {
             inject::beep_done();
         }
+        emit(status, "#state idle");
     }
     // the loop above runs until the process is stopped; capture is released when it exits
     #[allow(unreachable_code)]
@@ -730,6 +752,7 @@ options
   --paste                  talk mode: insert with Ctrl+V instead of typing (clipboard restored)
   --enter                  talk mode: press Enter after the text (sends a chat message)
   --beep                   talk mode: play a cue on start and finish (off by default)
+  --status                 talk mode: print #ready / #state / #partial / #text lines for a GUI
   --dry                    talk mode: print to the console instead of typing anywhere
   --low-cpu                trade a little accuracy for CPU in live sessions
   --quiet                  no model/timing chatter on stderr

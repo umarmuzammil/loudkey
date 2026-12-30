@@ -45,7 +45,9 @@ pub fn key_of(name: &str) -> Result<u16, String> {
         "f11" => VK_F11,
         "f12" => VK_F12,
         "scroll" | "scroll_lock" => VK_SCROLL,
-        other => return Err(format!("unknown key {other} - use rctrl, ralt, win, caps, f1..f12 or scroll")),
+        "insert" | "ins" => 45, // VK_INSERT
+        "pause" | "break" => 19, // VK_PAUSE
+        other => return Err(format!("unknown key {other} - use rctrl, ralt, win, caps, insert, scroll, f1..f12")),
     })
 }
 

@@ -10,6 +10,7 @@ typing aid, this is the light version of the same idea.
 
 ```
 talk.cmd                    # hold Right Ctrl, talk, release -> text at your cursor
+gui.cmd                     # same thing, but a window you can leave open
 transcribe.cmd clip.mp4     # mp3 / m4a / mp4 / mkv / wav -> transcript on stdout
 ```
 
@@ -64,10 +65,10 @@ console you launched `talk.cmd` from is focused, that is where it lands - click 
 you want first, or use `--clip`. When it types, it also leaves a copy on the clipboard
 (`--no-clip` to stop that).
 
-Hotkeys: `rctrl` (default), `ralt`, `rwin`, `lwin`, `apps`, `caps`, `f1`..`f12`, `scroll`.
-Prefer a right-hand modifier: nothing toggles and Windows makes no sound. Caps Lock also
-flips the caps state (LoudKey undoes it) and Windows may beep about it. A tap shorter than
-`--min-hold 300` ms counts as a normal key press, not a dictation.
+Hotkeys: `rctrl` (default), `lctrl`, `ralt`, `lalt`, `rwin`, `lwin`, `apps`, `caps`, `insert`,
+`pause`, `scroll`, `f1`..`f12`. Prefer a right-hand modifier: nothing toggles and Windows makes
+no sound. Caps Lock also flips the caps state (LoudKey undoes it) and Windows may beep about it.
+A tap shorter than `--min-hold 300` ms counts as a normal key press, not a dictation.
 
 Other knobs: `--delay 200` (ms before injecting, time to let go of the key), `--tail 400`
 (ms of silence after release before the text is final), `--max-secs 60`,
@@ -87,6 +88,21 @@ transcribe.cmd talk.wav --context "ComfyUI;llama.cpp" --beam 4
 dictate.cmd                    Enter stops it
 dictate.cmd --beam 1 --low-cpu fastest live mode
 ```
+
+### A window you can leave open
+
+```
+gui.cmd
+```
+
+A small dark window: a state line (ready / listening / writing it down), a picker for the ten
+hotkeys, checkboxes for the switches above, and a box with the text it produced. Closing the
+window hides it to the tray - right-click the tray icon for the menu, double-click to open it
+again, Quit to stop. `gui.cmd --NoStart` opens it without starting to listen; put a shortcut to
+it in the Startup folder (`Win+R`, `shell:startup`) and it is ready when you log in.
+
+The window is PowerShell and WinForms (`gui.ps1`), wrapping the same `talk` mode: no extra
+dependencies, and `bin\loudkey.exe` stays a plain command line tool.
 
 ### The CLI directly
 
@@ -138,6 +154,7 @@ through the clipboard unless you ask for `--paste`/`--clip`.
 | words appear when nobody speaks | it is a beam search, not a gate: `--beam 1`, or lower mic gain |
 | `model file not found` | `scripts\get_model.cmd` (the packs are not in git, they are on Hugging Face) |
 | two dictation tools running | only one can hold the microphone; quit the other one |
+| double-clicking `loudkey.exe` shows help and closes | it is a command line tool: run `talk.cmd` / `gui.cmd`, or a shortcut that passes `talk` |
 
 Numbers come back as words ("sixty"), proper nouns may need `--context`, and quiet rooms can
 produce a stray word or two.
@@ -153,6 +170,8 @@ third_party/tinyasr/  the recogniser library, vendored unmodified (see VENDOR.md
 scripts/get_model.py  downloads and unpacks the model packs into models\
 scripts/get_model.cmd Windows wrapper for the above
 talk.cmd dictate.cmd transcribe.cmd build.cmd
+gui.cmd gui.ps1         the window and tray front end
+assets/                 icons (see assets/ATTRIBUTION.md)
 models/               downloaded packs, git-ignored; found by walking up from the exe
 ```
 
@@ -170,3 +189,4 @@ to refresh it.
   (Apache-2.0), plus Silero VAD.
 - This CLI: Apache-2.0, see `LICENSE`. Upstream model benchmarks:
   <https://dkaraush.github.io/tinyasr/benchmark.html>
+- Microphone icon: Fluent UI System Icons (MIT), see `assets/ATTRIBUTION.md`.

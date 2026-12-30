@@ -8,3 +8,5 @@
 *.onnx binary
 *.tpar binary
 *.bin binary
+*.png binary
+*.ico binary

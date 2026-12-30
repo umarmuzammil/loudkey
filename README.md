@@ -19,6 +19,12 @@ measured is speed, RAM and download size, and those are the numbers above.
 
 ## Set it up (Windows)
 
+The [releases](https://github.com/umarmuzammil/loudkey/releases) page has
+`loudkey-0.1.0-windows-x64.zip`, a portable build. Unzip it anywhere, run
+`scripts\get_model.cmd` once (the 37 MB English pack), then `gui.cmd`. No Rust involved.
+
+To build it yourself instead:
+
 ```bat
 git clone https://github.com/umarmuzammil/loudkey
 cd loudkey
@@ -27,7 +33,7 @@ build.cmd                  :: cargo build --release, then bin\loudkey.exe
 gui.cmd                    :: the window
 ```
 
-You need [rustup](https://rustup.rs) (Rust 1.85 or newer, MSVC toolchain). ffmpeg is only
+Building needs [rustup](https://rustup.rs) (Rust 1.85 or newer, MSVC toolchain). ffmpeg is only
 needed by `transcribe.cmd`, which uses it to convert mp3/mp4/mkv to wav first.
 
 ## Dictate

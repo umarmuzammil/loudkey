@@ -1,0 +1,36 @@
+[package]
+name = "loudkey"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Push-to-talk dictation and file transcription on Telegram's TinyASR: a 37 MB model, ~65 MB of RAM, CPU only, fully offline."
+license = "Apache-2.0"
+repository = "https://github.com/umarmuzammil/loudkey"
+readme = "README.md"
+keywords = ["speech-to-text", "dictation", "push-to-talk", "asr", "offline"]
+categories = ["command-line-utilities", "accessibility"]
+
+[[bin]]
+name = "loudkey"
+path = "src/main.rs"
+
+[dependencies]
+# The recogniser itself, vendored (see third_party/tinyasr/VENDOR.md): upstream's git history
+# carries ~900 MB of model blobs, so a git dependency would dwarf the 37 MB model you download.
+tinyasr = { path = "third_party/tinyasr" }
+cpal = "0.15.3"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_System_DataExchange",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Memory",
+] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

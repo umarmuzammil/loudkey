@@ -20,6 +20,9 @@ scripts\get_model.cmd      :: once: pulls the 37 MB English pack into models\
 gui.cmd                    :: the window
 ```
 
+The same zip is on [Hugging Face](https://huggingface.co/UmarML/loudkey) if you'd rather have
+it there.
+
 To build it yourself instead ([rustup](https://rustup.rs), MSVC toolchain):
 
 ```bat

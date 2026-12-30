@@ -14,6 +14,10 @@ categories = ["command-line-utilities", "accessibility"]
 name = "loudkey"
 path = "src/main.rs"
 
+[build-dependencies]
+# icon + version info in the exe on Windows (see build.rs)
+winresource = "0.1.34"
+
 [dependencies]
 # The recogniser itself, vendored (see third_party/tinyasr/VENDOR.md): upstream's git history
 # carries ~900 MB of model blobs, so a git dependency would dwarf the 37 MB model you download.
